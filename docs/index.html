@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funnel Shift · 转化结构分析</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#172e2b;max-width:1080px;margin:4vw auto;padding:0 5%;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,section,article{padding:22px 26px;border-radius:18px;background:white}header{background:#0b463d;color:#fff}small{letter-spacing:2px;color:#c9f48b}
+h1{font-size:clamp(25px,4vw,38px);margin:8px 0}h2{font-size:18px;margin:0 0 12px}
+main{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;gap:14px}b{display:block;font-size:clamp(24px,4vw,36px);line-height:1.4}
+section{margin-bottom:14px;overflow:auto}article:nth-child(2){background:#d5f69f}p{margin:6px 0}table{width:100%;min-width:420px;text-align:right;border-collapse:collapse}th,td{padding:9px 6px;border-bottom:1px solid #e5ebe9}td:first-child,th:first-child{text-align:left}
+input{width:100%;accent-color:#116858;margin:20px 0}output{font-weight:700}i{display:block;height:14px;border-radius:4px;background:#257566;transition:width .2s}div{display:grid;grid-template-columns:76px auto 66px;align-items:center;margin:10px 0;gap:10px}
+button{color:#17534b;border:1px solid #bccbc5;background:white;padding:6px 12px;border-radius:20px;cursor:pointer;margin-left:10px}footer{color:#47635e;font-size:13px}
+@media(max-width:630px){main{grid-template-columns:1fr;gap:6px}article{display:flex;align-items:center;justify-content:space-between;padding:14px}section{padding:18px}}
+</style>
+<header><small>FUNNEL SHIFT　/　01</small><h1 id="headline"></h1><p id="note"></p></header>
+<main><article>整体变化<b id="total"></b></article><article>A 期权重下的端内变化<b id="within"></b></article><article>流量结构影响<b id="mix"></b></article></main>
+<section><h2>如果 B 期的流量结构变了呢？</h2>
+<label for="slider">B 期手机端占比　<output id="weight"></output></label><button id="base">沿用 A 期</button><button id="reset">还原 B 期</button>
+<input type="range" id="slider" min="0" max="100" step="any">
+<div>A 期实际<i id="one"></i><strong id="a"></strong></div>
+<div>B 期推算<i style="background:#d18a35" id="two"></i><strong id="b"></strong></div>
+<p id="diff"></p></section>
+<section><h2>原始漏斗　/　去重用户</h2><table><thead><tr><th>周期与终端</th><th>浏览</th><th>加购</th><th>支付</th><th>支付 / 浏览</th></tr></thead><tbody></tbody></table></section>
+<footer>顶部卡片展示原始两期的变化，单位为百分点。滑块仅改变推算中的终端权重，保持 B 期各端转化率固定。分解结果不代表因果效应。</footer>
+<script>
+const data={
+  "rows": [
+    {
+      "period": "A",
+      "device": "desktop",
+      "viewers": 800,
+      "carts": 560,
+      "payers": 400
+    },
+    {
+      "period": "A",
+      "device": "mobile",
+      "viewers": 200,
+      "carts": 80,
+      "payers": 40
+    },
+    {
+      "period": "B",
+      "device": "desktop",
+      "viewers": 200,
+      "carts": 150,
+      "payers": 110
+    },
+    {
+      "period": "B",
+      "device": "mobile",
+      "viewers": 800,
+      "carts": 400,
+      "payers": 200
+    }
+  ],
+  "metrics": {
+    "a": 44.0,
+    "b": 31.0,
+    "fixed": 49.0,
+    "within": 5.0,
+    "mix": -18.0,
+    "total": -13.0
+  },
+  "seconds": 1800,
+  "duplicates": 100,
+  "count": 4120,
+  "source": "模拟电商事件"
+};
+const el=id=>document.getElementById(id),m=data.metrics,pct=x=>x.toFixed(1)+'%',signed=x=>(x>0?'+':'')+x.toFixed(1)+' pp';
+el('headline').textContent='浏览到支付　'+pct(m.a)+' → '+pct(m.b);
+el('note').textContent=data.source+' · '+data.count+' 行 · 去重 '+data.duplicates+' 行 · '+data.seconds+' 秒内按顺序完成';
+for(const k of ['total','within','mix']) el(k).textContent=signed(m[k]);
+for(const r of data.rows){
+  const row=document.querySelector('tbody').insertRow();
+  for(const v of [r.period+' / '+(r.device==='mobile'?'手机':'电脑'),r.viewers,r.carts,r.payers,pct(100*r.payers/r.viewers)])row.insertCell().textContent=v;
+}
+const get=(p,d)=>data.rows.find(r=>r.period===p&&r.device===d);
+function use(p){
+  const n=get(p,'mobile').viewers;
+  el('slider').value=100*n/(n+get(p,'desktop').viewers);
+  redraw();
+}
+function redraw(){
+  const w=Number(el('slider').value);
+  const rate=d=>get('B',d).payers/get('B',d).viewers;
+  const estimate=w*rate('mobile')+(100-w)*rate('desktop');
+  el('weight').textContent=pct(w);
+  el('one').style.width=pct(m.a);el('two').style.width=pct(estimate);
+  el('a').textContent=pct(m.a);el('b').textContent=pct(estimate);
+  el('diff').textContent='相对 A 期　'+signed(estimate-m.a);
+}
+el('slider').oninput=redraw;
+el('base').onclick=()=>use('A');
+el('reset').onclick=()=>use('B');
+use('B');
+</script></html>

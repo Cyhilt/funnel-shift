@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "period": "A",
+      "device": "desktop",
+      "viewers": 800,
+      "carts": 560,
+      "payers": 400
+    },
+    {
+      "period": "A",
+      "device": "mobile",
+      "viewers": 200,
+      "carts": 80,
+      "payers": 40
+    },
+    {
+      "period": "B",
+      "device": "desktop",
+      "viewers": 200,
+      "carts": 150,
+      "payers": 110
+    },
+    {
+      "period": "B",
+      "device": "mobile",
+      "viewers": 800,
+      "carts": 400,
+      "payers": 200
+    }
+  ],
+  "metrics": {
+    "a": 44.0,
+    "b": 31.0,
+    "fixed": 49.0,
+    "within": 5.0,
+    "mix": -18.0,
+    "total": -13.0
+  },
+  "seconds": 1800,
+  "duplicates": 100,
+  "count": 4120,
+  "source": "模拟电商事件"
+}
