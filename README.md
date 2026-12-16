@@ -2,7 +2,7 @@
 
 一份模拟电商周报显示，浏览到支付的转化率从 **44% 降到 31%**。移动端和电脑端的负责人却都报告增长。先检查两个周期的用户构成，再决定是否回滚。
 
-[下载交互看板与源码](https://github.com/Cyhilt/funnel-shift/archive/refs/heads/main.zip) · [漏斗 SQL](funnel.sql) · [结果明细](docs/metrics.json)
+[**打开交互看板 ↗**](https://cyhilt.github.io/funnel-shift/) · [下载交互看板与源码](https://github.com/Cyhilt/funnel-shift/archive/refs/heads/main.zip) · [漏斗 SQL](funnel.sql) · [结果明细](docs/metrics.json)
 
 解压后双击 `docs/index.html`，点击「沿用 A 期」，观察 B 期推算值。滑动手机端占比，看看何时低于 A 期。
 
